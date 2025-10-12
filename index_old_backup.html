@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영단어 학습 시스템</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 로그인 화면 -->
+    <div id="loginPage" class="page">
+        <div class="container">
+            <div class="login-form">
+                <h1>영단어 학습 시스템</h1>
+                <div class="form-group">
+                    <label for="studentCode">학생 코드</label>
+                    <input type="text" id="studentCode" placeholder="부여받은 코드를 입력하세요">
+                </div>
+                <button id="loginBtn" class="btn btn-primary">로그인</button>
+                <div id="loginError" class="error-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 관리자 로그인 -->
+    <div id="adminLoginPage" class="page hidden">
+        <div class="container">
+            <div class="login-form">
+                <h1>관리자 로그인</h1>
+                <div class="form-group">
+                    <label for="adminPassword">관리자 비밀번호</label>
+                    <input type="password" id="adminPassword" placeholder="관리자 비밀번호">
+                </div>
+                <button id="adminLoginBtn" class="btn btn-primary">로그인</button>
+                <button id="backToLoginBtn" class="btn btn-secondary">돌아가기</button>
+                <div id="adminLoginError" class="error-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 학생 대시보드 -->
+    <div id="studentDashboard" class="page hidden">
+        <nav class="navbar">
+            <div class="nav-brand">영단어 학습</div>
+            <div class="nav-user">
+                <span id="studentName"></span>
+                <button id="logoutBtn" class="btn btn-small">로그아웃</button>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>학습 현황</h3>
+                    <div id="todaySetName" style="background: rgba(102, 126, 234, 0.1); padding: 0.8rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; font-weight: 600; color: #667eea; display: none;">
+                        📚 <span id="setNameText">-</span>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="totalWords">0</span>
+                            <span class="stat-label">총 단어 수</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="learnedWords">0</span>
+                            <span class="stat-label">학습 완료</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="remainingWords">0</span>
+                            <span class="stat-label">남은 단어</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar"></div>
+                    </div>
+                    <p id="progressText">0% 완료</p>
+                </div>
+
+                <div class="card">
+                    <h3>학습 메뉴</h3>
+                    <div class="menu-buttons">
+                        <button id="studyBtn" class="btn btn-primary btn-large">단어 학습</button>
+                        <button id="testBtn" class="btn btn-success btn-large">단어 테스트</button>
+                        <button id="reviewBtn" class="btn btn-info btn-large">복습하기</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>최근 점수</h3>
+                    <div id="recentScores" class="score-list">
+                        <p class="no-data">아직 테스트 기록이 없습니다.</p>
+                    </div>
+                </div>
+                
+                <div class="card full-width">
+                    <h3>📅 날짜별 학습 기록</h3>
+                    <div id="studyHistory" class="study-history">
+                        <p class="no-data">아직 학습 기록이 없습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 관리자 대시보드 -->
+    <div id="adminDashboard" class="page hidden">
+        <nav class="navbar">
+            <div class="nav-brand">관리자 패널</div>
+            <div class="nav-user">
+                <button id="adminLogoutBtn" class="btn btn-small">로그아웃</button>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <div class="admin-tabs">
+                <button class="tab-btn active" data-tab="students">학생 관리</button>
+                <button class="tab-btn" data-tab="words">단어 관리</button>
+                <button class="tab-btn" data-tab="assign">단어 할당</button>
+            </div>
+
+            <!-- 학생 관리 탭 -->
+            <div id="studentsTab" class="tab-content active">
+                <div class="card">
+                    <h3>새 학생 추가</h3>
+                    <div class="form-row">
+                        <input type="text" id="newStudentName" placeholder="학생 이름">
+                        <input type="text" id="newStudentCode" placeholder="학생 코드">
+                        <button id="addStudentBtn" class="btn btn-primary">추가</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>학생 목록</h3>
+                    <div id="studentList" class="list-container"></div>
+                </div>
+            </div>
+
+            <!-- 단어 관리 탭 -->
+            <div id="wordsTab" class="tab-content">
+                <div class="card">
+                    <h3>새 단어 세트 생성</h3>
+                    <div class="form-group">
+                        <label for="setBookName">교재명</label>
+                        <input type="text" id="setBookName" placeholder="예: 해커스, 그래머킹, 능률 영단어">
+                    </div>
+                    <div class="form-group">
+                        <label for="setUnitName">단원명</label>
+                        <input type="text" id="setUnitName" placeholder="예: 1강, Unit 01, Day 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="setSectionName">세부 단원 (선택)</label>
+                        <input type="text" id="setSectionName" placeholder="예: 1번, Part A (선택사항)">
+                    </div>
+                    <div class="form-group">
+                        <label>단어 목록</label>
+                        <p class="help-text">한 줄에 하나씩 "영어단어 - 한글뜻" 형식으로 입력하세요.</p>
+                        <textarea id="setWordsInput" placeholder="apple - 사과&#10;book - 책&#10;cat - 고양이" rows="10"></textarea>
+                    </div>
+                    <button id="createSetBtn" class="btn btn-success">세트 생성</button>
+                </div>
+                
+                <div class="card">
+                    <h3>전체 단어 세트 목록</h3>
+                    <div id="wordSetsList" class="word-sets-list"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>학생별 전용 단어 세트</h3>
+                    <div class="form-group">
+                        <label for="studentSetSelect">학생 선택</label>
+                        <select id="studentSetSelect">
+                            <option value="">학생을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div id="studentSetSection" class="hidden">
+                        <div class="form-group">
+                            <label for="studentSetBookName">교재명</label>
+                            <input type="text" id="studentSetBookName" placeholder="예: 해커스, 그래머킹">
+                        </div>
+                        <div class="form-group">
+                            <label for="studentSetUnitName">단원명</label>
+                            <input type="text" id="studentSetUnitName" placeholder="예: 1강, Unit 01">
+                        </div>
+                        <div class="form-group">
+                            <label for="studentSetSectionName">세부 단원 (선택)</label>
+                            <input type="text" id="studentSetSectionName" placeholder="예: 1번, Part A">
+                        </div>
+                        <div class="form-group">
+                            <label>단어 목록</label>
+                            <p class="help-text">한 줄에 하나씩 "영어단어 - 한글뜻" 형식으로 입력하세요.</p>
+                            <textarea id="studentSetWordsInput" placeholder="apple - 사과&#10;book - 책" rows="8"></textarea>
+                        </div>
+                        <button id="createStudentSetBtn" class="btn btn-success">학생 전용 세트 생성</button>
+                        
+                        <div style="margin-top: 2rem;">
+                            <div class="word-list-header">
+                                <h4>학생 전용 세트 목록</h4>
+                                <div class="word-list-actions">
+                                    <button id="deleteAllStudentSetsBtn" class="btn btn-danger btn-small">전체 삭제</button>
+                                </div>
+                            </div>
+                            <div id="studentSetsList" class="word-sets-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 단어 할당 탭 -->
+            <div id="assignTab" class="tab-content">
+                <div class="card">
+                    <h3>단어 세트 할당</h3>
+                    <div class="form-group">
+                        <label for="assignDate">학습 날짜</label>
+                        <input type="date" id="assignDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="selectStudent">학생 선택</label>
+                        <select id="selectStudent">
+                            <option value="">학생을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="selectWordSet">단어 세트 선택</label>
+                        <select id="selectWordSet" class="hidden">
+                            <option value="">단어 세트를 선택하세요</option>
+                        </select>
+                        <p id="noSetsMessage" class="help-text hidden" style="color: #e74c3c;">선택한 학생에게 할당 가능한 단어 세트가 없습니다. 먼저 단어 관리 탭에서 세트를 생성하세요.</p>
+                    </div>
+                    <button id="assignSetBtn" class="btn btn-success hidden">세트 할당</button>
+                </div>
+                
+                <div class="card">
+                    <h3>날짜별 할당 현황</h3>
+                    <div id="assignmentList" class="list-container"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>할당 단어 상세 관리</h3>
+                    <div class="form-group">
+                        <label for="manageAssignmentSelect">할당 선택</label>
+                        <select id="manageAssignmentSelect">
+                            <option value="">할당을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div id="manageAssignmentSection" class="hidden">
+                        <div class="assignment-info">
+                            <h4 id="assignmentInfoTitle"></h4>
+                        </div>
+                        <div id="assignedWordsList" class="assigned-words-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 학습 페이지 -->
+    <div id="studyPage" class="page hidden">
+        <nav class="navbar">
+            <div class="nav-brand">단어 학습</div>
+            <div class="nav-user">
+                <button id="backToDashboardBtn" class="btn btn-small">대시보드</button>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <div class="study-container">
+                <div class="study-progress-wrapper">
+                    <div class="study-progress">
+                        진행 상황: <span id="studyProgress">1 / 10</span>
+                    </div>
+                    <div class="study-stats">
+                        <div class="stat-badge stat-known">
+                            <span class="stat-icon">✓</span>
+                            알고 있음: <span id="knownCount">0</span>
+                        </div>
+                        <div class="stat-badge stat-unknown">
+                            <span class="stat-icon">?</span>
+                            모름: <span id="unknownCount">0</span>
+                        </div>
+                        <div class="stat-badge stat-remaining">
+                            <span class="stat-icon">📚</span>
+                            남은 단어: <span id="remainingCount">10</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="word-card" id="wordCard">
+                    <div class="word-english-wrapper">
+                        <div class="word-english" id="studyWordEnglish">apple</div>
+                        <button id="speakBtn" class="speaker-btn" title="발음 듣기">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-flip-hint">카드를 클릭하여 뜻 보기</div>
+                    <div class="word-korean hidden" id="studyWordKorean">사과</div>
+                </div>
+                
+                <div class="keyboard-hints">
+                    <div class="hint-item">
+                        <kbd>←</kbd> 알고 있어요
+                    </div>
+                    <div class="hint-item">
+                        <kbd>Space</kbd> 뜻 보기/숨기기
+                    </div>
+                    <div class="hint-item">
+                        <kbd>→</kbd> 모르겠어요
+                    </div>
+                </div>
+                
+                <div class="study-controls">
+                    <button id="prevWordBtn" class="btn btn-secondary">이전</button>
+                    <button id="markKnownBtn" class="btn btn-success">알고 있어요 (←)</button>
+                    <button id="markUnknownBtn" class="btn btn-warning">모르겠어요 (→)</button>
+                    <button id="nextWordBtn" class="btn btn-primary">다음</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 테스트 페이지 -->
+    <div id="testPage" class="page hidden">
+        <nav class="navbar">
+            <div class="nav-brand">단어 테스트</div>
+            <div class="nav-user">
+                <button id="backFromTestBtn" class="btn btn-small">대시보드</button>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <div class="test-container">
+                <div class="test-header">
+                    <div class="test-progress">
+                        <span id="testProgress">1 / 10</span>
+                    </div>
+                    <div class="test-score">
+                        점수: <span id="currentScore">0</span>
+                    </div>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-word" id="testWordEnglish">apple</div>
+                    <div class="question-type">다음 단어의 뜻을 선택하세요</div>
+                    
+                    <div class="answer-options" id="answerOptions">
+                        <!-- 선택지들이 JavaScript로 동적 생성됩니다 -->
+                    </div>
+                </div>
+                
+                <div class="test-controls">
+                    <button id="submitAnswerBtn" class="btn btn-primary" disabled>답변 제출</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 테스트 결과 페이지 -->
+    <div id="testResultPage" class="page hidden">
+        <nav class="navbar">
+            <div class="nav-brand">테스트 결과</div>
+            <div class="nav-user">
+                <button id="backFromResultBtn" class="btn btn-small">대시보드</button>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <div class="result-container">
+                <div class="result-card">
+                    <h2>테스트 완료!</h2>
+                    <div class="final-score">
+                        <span id="finalScore">80</span>점
+                    </div>
+                    <div class="result-details">
+                        <p>정답: <span id="correctCount">8</span>개</p>
+                        <p>오답: <span id="wrongCount">2</span>개</p>
+                        <p>정답률: <span id="accuracyRate">80</span>%</p>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button id="retakeTestBtn" class="btn btn-primary">다시 테스트</button>
+                        <button id="reviewWrongBtn" class="btn btn-warning">틀린 문제 복습</button>
+                        <button id="backToDashboard2Btn" class="btn btn-success">대시보드로</button>
+                    </div>
+                </div>
+                
+                <div class="wrong-answers" id="wrongAnswersList">
+                    <!-- 틀린 답들이 표시됩니다 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 관리자 접근 링크 -->
+    <div id="adminAccess" class="admin-access">
+        <button id="adminAccessBtn">관리자</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

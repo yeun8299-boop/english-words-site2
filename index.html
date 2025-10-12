@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영단어 학습 시스템 - 로그인</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .login-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 2rem;
+        }
+        
+        .login-subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-login:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .admin-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .admin-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .admin-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .back-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        
+        .back-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 학생 로그인 -->
+    <div class="login-container" id="studentLoginPage">
+        <div class="login-title">📚 영단어 학습</div>
+        <div class="login-subtitle">학생 로그인</div>
+        
+        <form id="studentLoginForm" onsubmit="handleStudentLogin(event)">
+            <div class="form-group">
+                <label for="studentCode">학생 코드</label>
+                <input type="text" id="studentCode" placeholder="부여받은 코드를 입력하세요" required>
+            </div>
+            <button type="submit" class="btn-login">로그인</button>
+            <div class="error-message" id="studentError"></div>
+        </form>
+        
+        <div class="admin-link">
+            관리자이신가요? <a href="#" onclick="showAdminLogin(); return false;">관리자 로그인</a>
+        </div>
+    </div>
+    
+    <!-- 관리자 로그인 -->
+    <div class="login-container hidden" id="adminLoginPage">
+        <div class="login-title">🔐 관리자 로그인</div>
+        <div class="login-subtitle">관리자 전용 페이지</div>
+        
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+            <div class="form-group">
+                <label for="adminPassword">비밀번호</label>
+                <input type="password" id="adminPassword" placeholder="관리자 비밀번호" required>
+            </div>
+            <button type="submit" class="btn-login">로그인</button>
+            <div class="error-message" id="adminError"></div>
+        </form>
+        
+        <button class="back-btn" onclick="showStudentLogin()">학생 로그인으로 돌아가기</button>
+    </div>
+    
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/gamification.js"></script>
+    <script>
+        // 로그인 페이지 전환
+        function showAdminLogin() {
+            document.getElementById('studentLoginPage').classList.add('hidden');
+            document.getElementById('adminLoginPage').classList.remove('hidden');
+            document.getElementById('adminPassword').focus();
+        }
+        
+        function showStudentLogin() {
+            document.getElementById('adminLoginPage').classList.add('hidden');
+            document.getElementById('studentLoginPage').classList.remove('hidden');
+            document.getElementById('studentCode').focus();
+        }
+        
+        // 에러 메시지 표시
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+            
+            setTimeout(() => {
+                errorEl.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 학생 로그인 처리
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            
+            const code = document.getElementById('studentCode').value.trim();
+            
+            if (!code) {
+                showError('studentError', '학생 코드를 입력하세요.');
+                return;
+            }
+            
+            const result = AuthManager.loginStudent(code);
+            
+            if (result.success) {
+                window.location.href = 'student.html';
+            } else {
+                showError('studentError', result.error);
+            }
+        }
+        
+        // 관리자 로그인 처리
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            
+            const password = document.getElementById('adminPassword').value;
+            
+            if (!password) {
+                showError('adminError', '비밀번호를 입력하세요.');
+                return;
+            }
+            
+            const result = AuthManager.loginAdmin(password);
+            
+            if (result.success) {
+                window.location.href = 'admin.html';
+            } else {
+                showError('adminError', result.error);
+            }
+        }
+        
+        // 이미 로그인된 경우 리다이렉트
+        window.addEventListener('DOMContentLoaded', () => {
+            if (AuthManager.restoreSession()) {
+                if (AuthManager.isAdminUser()) {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'student.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

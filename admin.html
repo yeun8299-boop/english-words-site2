@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 페이지</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .dashboard-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn:hover {
+            border-color: #667eea;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .book-card {
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .book-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+        
+        .book-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+        
+        .book-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+        
+        .book-meta {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        
+        .book-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .badge-words {
+            background: rgba(46, 213, 115, 0.15);
+            color: #27ae60;
+        }
+        
+        .badge-date {
+            background: rgba(102, 126, 234, 0.15);
+            color: #667eea;
+        }
+        
+        .book-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .word-preview {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e1e8ed;
+        }
+        
+        .word-preview-title {
+            cursor: pointer;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .word-preview-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .word-preview-item {
+            padding: 0.5rem;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .bulk-input-area {
+            width: 100%;
+            min-height: 300px;
+            font-family: 'Courier New', monospace;
+            padding: 1rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .bulk-input-area:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .assignment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .assignment-info {
+            flex: 1;
+        }
+        
+        .assignment-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        /* 유닛 관련 스타일 */
+        .units-container {
+            margin-top: 1rem;
+        }
+        
+        .unit-card {
+            border-left: 3px solid #667eea;
+            background: rgba(102, 126, 234, 0.03);
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-radius: 8px;
+        }
+        
+        .unit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .unit-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .unit-meta {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.3rem;
+        }
+        
+        .unit-actions {
+            display: flex;
+            gap: 0.3rem;
+        }
+        
+        .add-unit-section {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(46, 213, 115, 0.05);
+            border-radius: 8px;
+            border: 2px dashed #27ae60;
+        }
+        
+        .add-unit-section h4 {
+            color: #27ae60;
+            margin-bottom: 0.8rem;
+        }
+        
+        .unit-form-inline {
+            display: grid;
+            grid-template-columns: 1fr 2fr auto;
+            gap: 0.5rem;
+            align-items: end;
+        }
+        
+        .unit-words-list {
+            margin-top: 0.8rem;
+            padding-left: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .unit-word-item {
+            padding: 0.4rem 0.6rem;
+            margin-bottom: 0.3rem;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        
+        .unit-word-text {
+            flex: 1;
+        }
+        
+        .toggle-units-btn {
+            margin-top: 1rem;
+            color: #667eea;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.5rem;
+        }
+        
+        .toggle-units-btn:hover {
+            text-decoration: underline;
+        }
+        
+        .badge-units {
+            background: rgba(155, 89, 182, 0.15);
+            color: #8e44ad;
+        }
+    </style>
+</head>
+<body>
+    <div class="page" id="adminPage">
+        <nav class="navbar">
+            <div class="nav-brand">📚 관리자 대시보드</div>
+            <div class="nav-user">
+                <span id="adminName">관리자</span>
+                <button class="btn btn-small btn-danger" onclick="logout()">로그아웃</button>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" data-tab="students" onclick="switchTab('students')">학생 관리</button>
+                <button class="tab-btn" data-tab="books" onclick="switchTab('books')">교재 관리</button>
+                <button class="tab-btn" data-tab="assign" onclick="switchTab('assign')">교재 할당</button>
+                <button class="tab-btn" data-tab="tests" onclick="switchTab('tests')">테스트 관리</button>
+                <button class="tab-btn" data-tab="assignments" onclick="switchTab('assignments')">할당 현황</button>
+            </div>
+            
+            <!-- 학생 관리 탭 -->
+            <div id="studentsTab" class="tab-content active">
+                <div class="card" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); border: 2px solid #667eea;">
+                    <h3>💾 데이터 백업 및 복구</h3>
+                    <p class="help-text" style="margin-bottom: 1rem;">
+                        ⚠️ 배포 전에 백업하고, 배포 후에 복구하세요. 모든 학생, 교재, 할당 정보를 JSON 파일로 저장/불러올 수 있습니다.
+                    </p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="exportData()" style="flex: 1; min-width: 200px;">
+                            📥 데이터 백업 (다운로드)
+                        </button>
+                        <label for="importFile" class="btn btn-primary" style="flex: 1; min-width: 200px; cursor: pointer; text-align: center;">
+                            📤 데이터 복구 (업로드)
+                        </label>
+                        <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>새 학생 추가</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="text" id="newStudentName" placeholder="학생 이름">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="newStudentCode" placeholder="학생 코드">
+                        </div>
+                        <button class="btn btn-primary" onclick="addStudent()">추가</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>학생 목록</h3>
+                    <div id="studentList" class="list-container"></div>
+                </div>
+            </div>
+            
+            <!-- 교재 관리 탭 -->
+            <div id="booksTab" class="tab-content">
+                <div class="card">
+                    <h3>📚 새 교재 등록</h3>
+                    <div class="form-group">
+                        <label for="bookName">교재명</label>
+                        <input type="text" id="bookName" placeholder="예: 해커스 보카, 능률 VOCA, 그래머킹">
+                    </div>
+                    <div class="form-group">
+                        <label for="bookDescription">설명 (선택)</label>
+                        <input type="text" id="bookDescription" placeholder="예: 수능 필수 어휘 2000">
+                    </div>
+                    <button class="btn btn-success btn-large" onclick="createBook()">교재 생성</button>
+                </div>
+                
+                <div class="card">
+                    <h3>📖 교재 목록</h3>
+                    <div id="bookList"></div>
+                </div>
+            </div>
+            
+            <!-- 교재 할당 탭 -->
+            <div id="assignTab" class="tab-content">
+                <div class="card">
+                    <h3>📌 단일 유닛 할당</h3>
+                    <p class="help-text">한 날짜에 한 유닛을 할당합니다.</p>
+                    <div class="form-group">
+                        <label for="assignStudent">학생 선택</label>
+                        <select id="assignStudent">
+                            <option value="">학생을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignBook">교재 선택</label>
+                        <select id="assignBook" onchange="onBookSelectChange()">
+                            <option value="">교재를 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="unitSelectGroup" style="display: none;">
+                        <label for="assignUnit">유닛/챕터 선택</label>
+                        <select id="assignUnit">
+                            <option value="">유닛을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignDate">학습 날짜</label>
+                        <input type="date" id="assignDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="dailyCount">하루 학습 단어 수</label>
+                        <input type="number" id="dailyCount" min="1" max="100" value="20">
+                    </div>
+                    <button class="btn btn-success btn-large" onclick="assignUnitToStudent()">할당하기</button>
+                </div>
+                
+                <div class="card" style="margin-top: 2rem;">
+                    <h3>📚 여러 유닛 연속 할당</h3>
+                    <p class="help-text">여러 유닛을 선택하고 시작 날짜부터 하루씩 자동 할당합니다.</p>
+                    <div class="form-group">
+                        <label for="bulkAssignStudent">학생 선택</label>
+                        <select id="bulkAssignStudent">
+                            <option value="">학생을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bulkAssignBook">교재 선택</label>
+                        <select id="bulkAssignBook" onchange="onBulkBookSelectChange()">
+                            <option value="">교재를 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="bulkUnitSelectGroup" style="display: none;">
+                        <label>할당할 유닛 선택 (여러 개 선택 가능)</label>
+                        <div id="bulkUnitCheckboxes" style="max-height: 300px; overflow-y: auto; border: 2px solid #e1e8ed; border-radius: 8px; padding: 1rem;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bulkStartDate">학습 시작 날짜</label>
+                        <input type="date" id="bulkStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="bulkDailyCount">하루 학습 단어 수</label>
+                        <input type="number" id="bulkDailyCount" min="1" max="100" value="20">
+                    </div>
+                    <button class="btn btn-success btn-large" onclick="assignMultipleUnits()" id="bulkAssignBtn" style="display: none;">연속 할당하기</button>
+                </div>
+            </div>
+            
+            <!-- 테스트 관리 탭 -->
+            <div id="testsTab" class="tab-content">
+                <div class="card">
+                    <h3>📝 새 테스트 생성</h3>
+                    <p class="help-text">학생의 학습 할당을 선택하고, 단어별로 테스트 유형을 설정하세요.</p>
+                    <div class="form-group">
+                        <label for="testStudent">학생 선택</label>
+                        <select id="testStudent" onchange="onTestStudentChange()">
+                            <option value="">학생을 선택하세요</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="testAssignmentGroup" style="display: none;">
+                        <label for="testAssignment">학습 할당 선택</label>
+                        <select id="testAssignment" onchange="onTestAssignmentChange()">
+                            <option value="">할당을 선택하세요</option>
+                        </select>
+                    </div>
+                    
+                    <div id="testWordsPreview" style="display: none;">
+                        <div style="margin: 1.5rem 0 0.5rem 0; display: flex; justify-content: space-between; align-items: center;">
+                            <h4 style="margin: 0;">단어 목록 및 유형 설정</h4>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <label style="margin: 0; font-weight: 600;">전체 일괄 변경:</label>
+                                <button class="btn btn-small btn-primary" onclick="applyBulkTestType('korean')">전체 뜻 쓰기</button>
+                                <button class="btn btn-small btn-success" onclick="applyBulkTestType('english')">전체 스펠링 쓰기</button>
+                            </div>
+                        </div>
+                        <p class="help-text" style="margin: 0.5rem 0 1rem 0; color: #667eea; font-weight: 500;">
+                            💡 각 단어 오른쪽의 버튼을 클릭하면 유형이 전환됩니다 (파란색 🔄 초록색)
+                        </p>
+                        <div id="testWordsList" style="max-height: 400px; overflow-y: auto; border: 2px solid #e1e8ed; border-radius: 8px; padding: 1rem;">
+                        </div>
+                        <button class="btn btn-success btn-large" onclick="createCustomTest()" style="margin-top: 1rem;">테스트 생성</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>📋 생성된 테스트 목록</h3>
+                    <div id="testsList"></div>
+                </div>
+            </div>
+            
+            <!-- 할당 현황 탭 -->
+            <div id="assignmentsTab" class="tab-content">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="margin: 0;">날짜별 할당 현황</h3>
+                        <button class="btn btn-small" style="background: #f39c12; color: white;" onclick="cleanupAssignments()">🧹 잘못된 데이터 정리</button>
+                    </div>
+                    <div id="assignmentsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/bookManager.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
+
+
